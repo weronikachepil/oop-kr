@@ -90,7 +90,7 @@ footer{color:var(--mute);font-size:14px}
  </div>
 </header>
 
-<nav><div class="wrap"><a href="#learn">Вчимо без зубріння</a><a href="#cheat">Шпаргалка-таблиці</a><a href="#tests">Тести</a><a href="#bugs">Знайди помилку</a><a href="#out">Що виведе</a><a href="#code">Напиши код</a><a href="#last">Перед КР</a></div></nav>
+<nav><div class="wrap"><a href="#learn">Вчимо без зубріння</a><a href="#variant">Пробна КР</a><a href="#cheat">Шпаргалка-таблиці</a><a href="#tests">Тести</a><a href="#bugs">Знайди помилку</a><a href="#out">Що виведе</a><a href="#code">Напиши код</a><a href="#last">Перед КР</a></div></nav>
 
 <style>
 .lgroups{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -402,6 +402,305 @@ function quiz(){
 }
 function render(){tabs();out.innerHTML="";S.m==="quiz"?quiz():cards()}
 render();
+}
+</script>
+
+<style>
+.vhead{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:20px}
+.vhead b{font-variant-numeric:tabular-nums}
+.vpart{margin:28px 0 10px;font-size:22px;letter-spacing:-.01em;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.vpart small{font-size:15px;color:var(--mute);font-weight:500}
+.vq{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:10px}
+.vq p{margin:0 0 8px}
+.vq .n{color:var(--red);font-weight:800;margin-right:6px}
+.vopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vopts label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:var(--bg);min-height:42px}
+.vopts input{margin-top:4px;accent-color:var(--ink)}
+.vopts label.right{background:var(--okbg);border-color:var(--ok);font-weight:600}
+.vopts label.wrong{background:var(--badbg);border-color:var(--red);text-decoration:line-through}
+.vexp{display:none;margin:8px 0 0;font-size:14.5px;border-left:3px solid var(--ok);padding-left:10px}
+.checked .vexp{display:block}
+#vtimer{font-weight:800;font-size:20px}
+@media(max-width:600px){.vopts{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band" id="variant"><div class="wrap">
+ <h2 class="sec">Пробна КР: варіант 1</h2>
+ <p class="sub">Так могла б виглядати контрольна: усі типи завдань, що є на сторінці, але з новими задачами. Розв'язуй на папері, як на справжній КР, а відповіді відкривай наприкінці. Бали — моя оцінка складності, а не офіційна схема викладача.</p>
+ <div class="vhead">
+  <span>Час: <b>80 хв</b></span><span>Максимум: <b>40 балів</b></span>
+  <span>Таймер: <span id="vtimer">80:00</span></span>
+  <button class="btn" type="button" id="vstart">Старт</button>
+  <button class="btn" type="button" id="vstop">Стоп</button>
+ </div>
+
+ <h3 class="vpart">Частина 1. Тести <small>12 × 1 бал = 12</small></h3>
+ <div id="vtests"></div>
+ <p><button class="btn" type="button" id="vcheck">Перевірити тести</button> <span id="vscore" class="num"></span></p>
+
+ <h3 class="vpart">Частина 2. Знайди помилку <small>2 × 4 бали = 8</small></h3>
+ <div class="task">
+  <h3>2.1. Термометр і вікно</h3>
+  <p>Знайди дві проблеми. Скажи, що станеться під час виконання і як виправити.</p>
+<pre>public class Thermometer {
+    public event Action&lt;double&gt; Changed;
+    public void Set(double t) { Changed(t); }
+}
+
+public class Window {
+    public Window(Thermometer th) { th.Changed += Show; }
+    private void Show(double t) =&gt; Console.WriteLine($"{t} °C");
+}
+
+// Main: вікна створюються й закриваються сотні разів
+var th = new Thermometer();
+th.Set(20);
+for (int i = 0; i &lt; 500; i++) { var w = new Window(th); }</pre>
+  <details><summary>Показати відповідь</summary><div class="ans">
+   <p><b>1. <code>Changed(t)</code> без перевірки на null.</b> Перший же <code>th.Set(20)</code> іде, коли підписників ще немає, тож буде <code>NullReferenceException</code>. Виправлення: <code>Changed?.Invoke(t);</code>.</p>
+   <p><b>2. Підписка без відписки, тобто витік пам'яті.</b> Подія тримає посилання на кожне Window, тому 500 «закритих» вікон не прибере збирач сміття, і всі вони реагуватимуть на кожне <code>Set</code>. Виправлення: відписуватися (<code>th.Changed -= Show</code>), наприклад у <code>Dispose()</code>:</p>
+<pre>public class Window : IDisposable {
+    private readonly Thermometer th;
+    public Window(Thermometer th) { this.th = th; th.Changed += Show; }
+    public void Dispose() =&gt; th.Changed -= Show;
+    private void Show(double t) =&gt; Console.WriteLine($"{t} °C");
+}
+// for: using var w = new Window(th);</pre>
+  </div></details>
+ </div>
+ <div class="task">
+  <h3>2.2. Рахунок-фактура</h3>
+  <p>Знайди три проблеми (одна з них не дасть навіть скомпілювати) і назви принципи.</p>
+<pre>public class Order {
+    public List&lt;Item&gt; Items = new();
+}
+
+public class Invoice {
+    public decimal Total(Order o) {
+        decimal sum = 0;
+        foreach (var i in o.Items)
+            sum += i.Product.Price.Value * i.Qty;
+        return sum * 1.2;
+    }
+}</pre>
+  <details><summary>Показати відповідь</summary><div class="ans">
+   <p><b>1. Помилка компіляції:</b> <code>sum * 1.2</code> множить <code>decimal</code> на <code>double</code>, а так не можна. Треба <code>1.2m</code>. Краще винести ставку в константу (<code>const decimal Vat = 1.2m;</code>), щоб не дублювати її (DRY).</p>
+   <p><b>2. Information Expert:</b> суму рахує Invoice, хоча дані про позиції є в Order. Метод <code>Total()</code> має бути в Order, а позиція сама знає свою вартість (<code>item.Cost()</code>).</p>
+   <p><b>3. Low Coupling / закон Деметри + інкапсуляція:</b> ланцюжок <code>i.Product.Price.Value</code> і публічне поле <code>Items</code>, яке будь-хто може змінити чи замінити на null.</p>
+<pre>public class Item {
+    public Product Product { get; }
+    public int Qty { get; }
+    public decimal Cost() =&gt; Product.Price * Qty;
+}
+public class Order {
+    private const decimal Vat = 1.2m;
+    private readonly List&lt;Item&gt; items = new();
+    public IReadOnlyList&lt;Item&gt; Items =&gt; items;
+    public void Add(Item i) =&gt; items.Add(i);
+    public decimal Total() =&gt; items.Sum(i =&gt; i.Cost()) * Vat;
+}</pre>
+  </div></details>
+ </div>
+
+ <h3 class="vpart">Частина 3. Що виведе програма? <small>2 × 4 бали = 8</small></h3>
+ <div class="task">
+  <h3>3.1. Підписки й відписки</h3>
+<pre>class Shop {
+    public event Action&lt;int&gt; Sale;
+    public void Sell(int p) {
+        Console.WriteLine("продано " + p);
+        Sale?.Invoke(p);
+    }
+}
+
+var s = new Shop();
+int total = 0;
+Action&lt;int&gt; log = p =&gt; Console.WriteLine("лог " + p);
+s.Sale += log;
+s.Sale += p =&gt; total += p;
+s.Sell(100);
+s.Sale -= log;
+s.Sell(50);
+s.Sale += log;
+s.Sale += log;
+s.Sell(10);
+Console.WriteLine(total);</pre>
+  <details><summary>Показати вивід</summary><div class="ans">
+<pre>продано 100
+лог 100
+продано 50
+продано 10
+лог 10
+лог 10
+160</pre>
+   <p>Обробники викликаються в порядку підписки. Після <code>-= log</code> лишається тільки лямбда з total. Далі <code>log</code> підписали <b>двічі</b>, тому «лог 10» друкується двічі. Лямбда додає до total при кожному продажі: 100 + 50 + 10 = 160. Пастка: «лог» друкується <b>після</b> «продано», бо подія викликається в кінці Sell.</p>
+  </div></details>
+ </div>
+ <div class="task">
+  <h3>3.2. Одинак і копія</h3>
+<pre>class Counter {
+    private static Counter _i;
+    public int N;
+    private Counter() { Console.WriteLine("створено"); }
+    public static Counter Get() {
+        if (_i == null) _i = new Counter();
+        return _i;
+    }
+}
+class Team {
+    public string Name;
+    public List&lt;string&gt; Players = new();
+    public Team Copy() =&gt; (Team)MemberwiseClone();
+}
+
+var a = Counter.Get(); a.N++;
+var b = Counter.Get(); b.N += 10;
+Console.WriteLine(a.N + " " + ReferenceEquals(a, b));
+
+var t1 = new Team { Name = "A" };
+t1.Players.Add("Оля");
+var t2 = t1.Copy();
+t2.Name = "B";
+t2.Players.Add("Іра");
+Console.WriteLine(t1.Name + " " + t1.Players.Count);</pre>
+  <details><summary>Показати вивід</summary><div class="ans">
+<pre>створено
+11 True
+A 2</pre>
+   <p>«створено» друкується <b>один</b> раз: другий <code>Get()</code> повертає той самий об'єкт, тому a і b — одне й те саме, і N = 1 + 10. <code>MemberwiseClone</code> робить поверхневу копію: рядок Name у копії свій (змінили лише t2), а список Players <b>спільний</b>, тому в t1 теж 2 гравці.</p>
+  </div></details>
+ </div>
+
+ <h3 class="vpart">Частина 4. UML за кодом <small>6 балів</small></h3>
+ <div class="task">
+  <h3>4. Готель</h3>
+  <p>Намалюй діаграму класів: усі класи з полями й видимістю, тип кожного зв'язку і множинність там, де вона є.</p>
+<pre>public interface INotifier { void Notify(string msg); }
+public class SmsNotifier : INotifier {
+    public void Notify(string msg) { /* ... */ }
+}
+public class Guest { public string Name { get; set; } }
+public class Room  { public int Number { get; } public Room(int n) { Number = n; } }
+
+public class Booking {
+    private Guest guest;
+    private Room room;
+    public Booking(Guest g, Room r) { guest = g; room = r; }
+}
+
+public class Hotel {
+    private readonly List&lt;Room&gt; rooms = new();
+    private readonly INotifier notifier;
+    public Hotel(INotifier n, int count) {
+        notifier = n;
+        for (int i = 1; i &lt;= count; i++) rooms.Add(new Room(i));
+    }
+    public Booking Book(Guest g, int number) {
+        notifier.Notify($"{g.Name}: номер {number}");
+        return new Booking(g, rooms[number - 1]);
+    }
+}</pre>
+  <details><summary>Показати відповідь</summary><div class="ans">
+   <ul class="tight">
+    <li><b>Hotel ◆— Room</b>: <b>композиція</b>, 1 — 1..*. Кімнати створює сам готель (<code>new Room(i)</code>) і тримає в приватному списку.</li>
+    <li><b>Hotel → INotifier</b>: <b>асоціація</b> (є поле). Об'єкт приходить ззовні, тож це не композиція.</li>
+    <li><b>SmsNotifier ⇢▷ INotifier</b>: <b>реалізація</b> (пунктир, трикутник біля інтерфейсу).</li>
+    <li><b>Hotel ⇢ Booking</b> і <b>Hotel ⇢ Guest</b>: <b>залежність</b>. Booking лише створюється й повертається, Guest лише параметр, полів цих типів у Hotel немає.</li>
+    <li><b>Booking → Guest</b> (* — 1) і <b>Booking → Room</b> (* — 1): <b>асоціація</b>. Гість і кімната існують і без бронювання.</li>
+    <li>Видимість: <code>- guest : Guest</code>, <code>- rooms : List&lt;Room&gt;</code>, <code>+ Book(g : Guest, number : int) : Booking</code>, <code>+ «get» Number : int</code>. INotifier позначити <code>«interface»</code>.</li>
+   </ul>
+   <p>Найчастіші втрати балів: ромб не з того боку (він біля <b>Hotel</b>), асоціація замість залежності для Booking, забута множинність.</p>
+  </div></details>
+ </div>
+
+ <h3 class="vpart">Частина 5. Напиши код <small>6 балів</small></h3>
+ <div class="task">
+  <h3>5. Таксі: тарифи + сповіщення</h3>
+  <p>а) <b>Strategy</b>: інтерфейс <code>ITariff</code> з методом <code>decimal Price(decimal km)</code>. Тарифи: Економ = 40 + 12·км, Комфорт = 60 + 18·км. Клас <code>Trip</code> отримує тариф через конструктор, його можна змінити методом <code>SetTariff</code>, і в Trip немає жодного if за типом тарифу.</p>
+  <p>б) Нічний тариф ×1.5 зроби так, щоб він працював з <b>будь-яким</b> тарифом, без класів NightEconomy, NightComfort. Який це шаблон?</p>
+  <p>в) <b>Observer</b>: подія <code>Finished</code>, яку Trip викликає в методі <code>Finish(decimal km)</code>, передаючи суму. У Main підпишись і виведи «Списано … грн».</p>
+  <details><summary>Показати зразок розв'язку</summary><div class="ans">
+<pre>public interface ITariff { decimal Price(decimal km); }
+
+public class EconomyTariff : ITariff {
+    public decimal Price(decimal km) =&gt; 40m + 12m * km;
+}
+public class ComfortTariff : ITariff {
+    public decimal Price(decimal km) =&gt; 60m + 18m * km;
+}
+
+// б) Decorator: той самий інтерфейс, обгортає будь-який тариф
+public class NightTariff : ITariff {
+    private readonly ITariff inner;
+    public NightTariff(ITariff inner) { this.inner = inner; }
+    public decimal Price(decimal km) =&gt; inner.Price(km) * 1.5m;
+}
+
+public class Trip {
+    private ITariff tariff;
+    public event Action&lt;decimal&gt; Finished;          // в) Observer
+
+    public Trip(ITariff tariff) { SetTariff(tariff); }
+    public void SetTariff(ITariff t) =&gt;
+        tariff = t ?? throw new ArgumentNullException(nameof(t));
+
+    public void Finish(decimal km) {
+        if (km &lt;= 0) throw new ArgumentException("Відстань має бути додатною");
+        Finished?.Invoke(tariff.Price(km));
+    }
+}
+
+// Main
+var trip = new Trip(new EconomyTariff());
+trip.Finished += sum =&gt; Console.WriteLine($"Списано {sum:0.##} грн");
+trip.Finish(10);                                    // Списано 160 грн
+trip.SetTariff(new NightTariff(new ComfortTariff()));
+trip.Finish(10);                                    // Списано 360 грн</pre>
+   <p>Бали: інтерфейс і 2 тарифи (1), Trip без if, тариф через конструктор (2), нічний як Decorator, а не підклас (1), event + <code>?.Invoke</code> + підписка в Main (2). Гроші в <code>decimal</code> з суфіксом <code>m</code>.</p>
+  </div></details>
+ </div>
+ <p class="sub" style="margin-top:18px"><b>Оцінка:</b> 36–40 — відмінно, 30–35 — добре, 24–29 — задовільно. Що втратила, те й повторюй у «Вчимо без зубріння».</p>
+</div></section>
+
+<script>
+{
+const V=[
+["<code>class Library { private List&lt;Book&gt; books = new(); public void Add(Book b) =&gt; books.Add(b); }</code>. Зв'язок Library — Book:",["Залежність","Асоціація","Агрегація","Композиція"],2,"Книги створюють ззовні й передають у Add, тож вони живуть і без бібліотеки. Це агрегація (порожній ромб біля Library). Список створює бібліотека, але частини — це книги, а не список."],
+["Між Group і Student біля Student стоїть <code>1..*</code>, біля Group — <code>1</code>. Це означає:",["У групі рівно один студент","У групі хоча б один студент, а студент — рівно в одній групі","Студент може бути в кількох групах","Група може бути порожньою"],1,"Число біля класу означає, скільки його об'єктів припадає на один об'єкт з іншого боку."],
+["Що з цього може бути назвою <b>стану</b> на діаграмі станів?",["Оплатити","Відправити","Перевірити оплату","Оплачено"],3,"Стан — це іменник або прикметник. Дієслова — це події чи дії на переходах."],
+["«Повторювати запит, доки сервер не відповість, але не більше 3 разів». Фрагмент на діаграмі послідовності:",["alt","opt","loop","par"],2,"Повторення — це loop (можна з умовою loop(1,3) [немає відповіді])."],
+["Клас <code>Invoice</code> має методи <code>Calculate()</code>, <code>SaveToDb()</code>, <code>PrintPdf()</code>. Що порушено найперше?",["SRP","LSP","ISP","DIP"],0,"Три причини для змін (бухгалтерія, база даних, формат друку) в одному класі."],
+["<code>Ostrich : Bird</code> перевизначає <code>Fly()</code> як <code>throw new NotSupportedException()</code>. Порушено:",["OCP","LSP","ISP","SRP"],1,"Страуса не можна підставити туди, де очікують Bird: код, що викликає Fly(), впаде."],
+["Який спосіб впровадження робить залежність <b>обов'язковою й видимою</b>?",["Через властивість","Через конструктор","Через Service Locator","Через статичне поле"],1,"Без залежності об'єкт просто не створиш, і її видно в сигнатурі конструктора."],
+["Кнопка форми викликає <code>RegistrationHandler.Register()</code>. Він нічого не рахує, а передає роботу UserService і EmailService. Шаблон GRASP:",["Information Expert","Creator","Controller","Pure Fabrication"],2,"Перший не-UI об'єкт, який приймає системну подію й делегує."],
+["Програма має створювати кнопки, меню й діалоги або всі у стилі Windows, або всі у стилі macOS. Шаблон:",["Factory Method","Abstract Factory","Builder","Prototype"],1,"Родина узгоджених продуктів, отже Abstract Factory."],
+["Треба додати логування викликів до наявного сервісу, не змінюючи його код і зберігши інтерфейс. Найкраще підходить:",["Adapter","Facade","Singleton","Decorator"],3,"Той самий інтерфейс + нова поведінка, отже Decorator. Proxy теж має той самий інтерфейс, але його мета — контроль доступу."],
+["Чому подію оголошують зі словом <code>event</code>, а не просто як поле-делегат?",["Так швидше","Зовнішній код може лише += і -=, а не викликати подію чи затерти всіх підписників через =","Без event не можна передати параметр","event — це потокобезпечний делегат"],1,"event захищає список підписників від зовнішнього коду."],
+["Знижку для кошика обирає клієнт (студентська, святкова), а кошик лише викликає <code>discount.Apply(sum)</code>. Шаблон:",["Strategy","State","Observer","Composite"],0,"Алгоритм підставляють ззовні, отже Strategy. У State стан перемикався б сам."]
+];
+const box=document.getElementById("vtests");
+V.forEach((v,i)=>{
+ const d=document.createElement("div");d.className="vq";
+ d.innerHTML='<p><span class="n">'+(i+1)+'.</span>'+v[0]+'</p>';
+ const o=document.createElement("div");o.className="vopts";
+ v[1].forEach((t,j)=>{const l=document.createElement("label");l.innerHTML='<input type="radio" name="v'+i+'" value="'+j+'"><span>'+String.fromCharCode(1040+j)+') '+t+'</span>';o.appendChild(l)});
+ d.appendChild(o);const e=document.createElement("p");e.className="vexp";e.innerHTML=v[3];d.appendChild(e);box.appendChild(d);
+});
+document.getElementById("vcheck").onclick=()=>{
+ let ok=0;
+ box.querySelectorAll(".vq").forEach((d,i)=>{
+  d.classList.add("checked");
+  const labs=d.querySelectorAll("label");labs.forEach(l=>l.classList.remove("right","wrong"));
+  const sel=d.querySelector("input:checked");
+  labs[V[i][2]].classList.add("right");
+  if(sel){if(+sel.value===V[i][2])ok++;else labs[+sel.value].classList.add("wrong")}
+ });
+ document.getElementById("vscore").textContent="Результат: "+ok+" / "+V.length;
+};
+let left=80*60,tm=null;const tv=document.getElementById("vtimer");
+const show=()=>{tv.textContent=String(left/60|0).padStart(2,"0")+":"+String(left%60).padStart(2,"0")};
+document.getElementById("vstart").onclick=()=>{if(tm)return;tm=setInterval(()=>{if(left>0){left--;show()}else{clearInterval(tm);tm=null;tv.textContent="Час!"}},1000)};
+document.getElementById("vstop").onclick=()=>{clearInterval(tm);tm=null};
 }
 </script>
 
