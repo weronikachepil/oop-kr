@@ -1,0 +1,982 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>КР з ООП: лекції 6–14</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, study sheet before an exam
+   IDEA an exam answer sheet: numbered items, ticked boxes, the teacher's red pen
+   PICTURE progress board with four bars that fill as she works through the parts
+   COLOUR stone ground, black ink, brick red for marks, green for correct
+   TYPE Schibsted Grotesk + JetBrains Mono for code
+   LAYOUT laptop: title left, progress board right, then sticky section nav; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fbfaf8,#211e1b);--ink:light-dark(#141210,#efebe5);--mute:light-dark(#5d5750,#a8a097);--line:light-dark(#cfc9c0,#3a352f);--red:light-dark(#c8371e,#ff6a4d);--ok:light-dark(#1f7a3d,#5fd389);--okbg:light-dark(#e3f2e7,#1c3324);--badbg:light-dark(#fbe4de,#3b1f19);--code:light-dark(#f3f0eb,#1b1916)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:end}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+.lead{color:var(--mute);margin:0;max-width:60ch}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.board h2{font-size:18px;margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0}
+.bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);border-radius:6px;transition:width .3s}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.score{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.btn{font:inherit;font-size:14px;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);padding-block:10px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:6}
+nav .wrap{display:flex;flex-wrap:wrap;gap:6px 18px}
+nav a{color:var(--bg);text-decoration:none;font-weight:500;font-size:15px}
+nav a:hover{text-decoration:underline}
+h2.sec{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px}
+.cheat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.card h3{margin:0 0 10px;font-size:18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+td code,p code,li code{background:var(--code);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0;overflow-x:auto;line-height:1.45}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.q .qt{font-weight:500;margin:0 0 10px}
+.q .n{color:var(--red);font-weight:800;margin-right:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opt{font:inherit;font-size:15px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:9px 12px;cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{background:var(--okbg);border-color:var(--ok);font-weight:600}
+.opt.wrong{background:var(--badbg);border-color:var(--red);text-decoration:line-through}
+.expl{margin:10px 0 0;font-size:15px;border-left:3px solid var(--ok);padding-left:10px}
+.expl.bad{border-color:var(--red)}
+.tag{font-size:13px;color:var(--mute);margin-left:4px}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.task h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.task p{margin:6px 0}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;color:var(--red);min-height:32px;padding-top:4px}
+.ans{border-left:3px solid var(--ok);padding-left:12px;margin-top:6px}
+label.done{font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+label.done input{width:18px;height:18px;accent-color:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ul.tight{margin:6px 0;padding-left:20px}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}.cheat,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto}}
+</style>
+
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <h1>Контрольна з ООП: лекції 6–14</h1>
+   <p class="lead">Тести, пошук помилок, «що виведе програма» і завдання на код у тому форматі, у якому їх дає викладач. Спершу розв'яжи сама, тоді відкривай відповідь. Прогрес зберігається в цьому браузері.</p>
+  </div>
+  <div class="board" aria-label="Прогрес">
+   <div class="score"><span class="big num" id="sc">0/0</span><span>правильних у тестах</span></div>
+   <div class="row"><span>Тести</span><div class="bar"><i id="b0"></i></div><span class="num" id="t0"></span></div>
+   <div class="row"><span>Знайди помилку</span><div class="bar"><i id="b1"></i></div><span class="num" id="t1"></span></div>
+   <div class="row"><span>Що виведе</span><div class="bar"><i id="b2"></i></div><span class="num" id="t2"></span></div>
+   <div class="row"><span>Напиши код</span><div class="bar"><i id="b3"></i></div><span class="num" id="t3"></span></div>
+   <p style="margin:12px 0 0"><button class="btn" id="reset" type="button">Почати спочатку</button></p>
+  </div>
+ </div>
+</header>
+
+<nav><div class="wrap"><a href="#cheat">Шпаргалка</a><a href="#tests">Тести</a><a href="#bugs">Знайди помилку</a><a href="#out">Що виведе</a><a href="#code">Напиши код</a><a href="#last">Перед КР</a></div></nav>
+
+<section class="band" id="cheat"><div class="wrap">
+ <h2 class="sec">Шпаргалка</h2>
+ <p class="sub">Усе, що найчастіше плутають, на одному екрані.</p>
+ <div class="cheat">
+  <div class="card"><h3>UML: зв'язки між класами</h3><div class="scroll"><table>
+   <tr><th>Зв'язок</th><th>Лінія</th><th>Ознака в C#</th></tr>
+   <tr><td>Залежність</td><td>пунктир зі стрілкою</td><td>параметр методу, локальна змінна, <code>new</code> у методі, статичний виклик</td></tr>
+   <tr><td>Асоціація</td><td>суцільна</td><td>поле з посиланням</td></tr>
+   <tr><td>Агрегація</td><td>порожній ромб біля цілого</td><td>поле; частину передають ззовні, вона може бути спільною</td></tr>
+   <tr><td>Композиція</td><td>заповнений ромб біля цілого</td><td>частину створює саме ціле, вона прихована і зникає разом із ним</td></tr>
+   <tr><td>Узагальнення</td><td>суцільна, трикутник біля батька</td><td><code>class B : A</code></td></tr>
+   <tr><td>Реалізація</td><td>пунктир, трикутник біля інтерфейсу</td><td><code>class B : IA</code></td></tr>
+  </table></div>
+  <p>Видимість: <code>+</code> public, <code>-</code> private, <code>#</code> protected, <code>~</code> internal. Запис: <code>- balance : decimal = 0</code>, <code>+ Deposit(amount : decimal) : void</code>. Статичне підкреслено, абстрактне курсивом. Множинність: <code>1</code>, <code>0..1</code>, <code>*</code>, <code>1..*</code>; число біля класу означає, скільки його об'єктів припадає на один об'єкт з іншого боку.</p></div>
+
+  <div class="card"><h3>UML: поведінка</h3>
+   <ul class="tight">
+    <li><b>Прецеденти.</b> Актор — це роль (людина, зовнішня система, час). Прецедент — мета «дієслово + об'єкт».</li>
+    <li><b>include</b>: завжди, як частина; стрілка від базового до включеного.</li>
+    <li><b>extend</b>: лише за умови; стрілка від розширення до базового.</li>
+    <li>Правило стрілки: від того, хто потребує, до того, що потрібне.</li>
+    <li>Опис прецеденту: назва, актори, передумови, основний сценарій, розширення (2а, 3а…), гарантії.</li>
+    <li><b>Стани.</b> Мітка переходу: <code>подія [умова] / дія</code>. Потрібні початковий стан (чорне коло) і кінцевий (коло в колі). Внутрішні дії: entry, exit, do. Вкладений стан замінює кілька однакових стрілок однією.</li>
+    <li>Помилки на діаграмі станів: немає початкового стану, стан-пастка, умови перекриваються, стан названо дієсловом.</li>
+    <li><b>Послідовність.</b> Час іде згори вниз. Суцільна заповнена стрілка — синхронний виклик, пунктир — повернення, відкрита стрілка — асинхронний. Фрагменти: <code>alt</code> = if/else, <code>opt</code> = if, <code>loop</code> = цикл, <code>par</code> = паралельно, <code>ref</code> = інша діаграма.</li>
+    <li>Повідомлення на діаграмі = метод у класі отримувача.</li>
+   </ul></div>
+
+  <div class="card"><h3>SOLID</h3><div class="scroll"><table>
+   <tr><th></th><th>Суть</th><th>Симптом порушення</th></tr>
+   <tr><td><b>S</b></td><td>одна причина для змін, тобто один актор</td><td>клас рахує, зберігає й надсилає листи; опис зі словом «і»</td></tr>
+   <tr><td><b>O</b></td><td>розширюємо новим кодом, старий не правимо</td><td><code>switch</code>/<code>is</code> за типом, що росте з кожною вимогою</td></tr>
+   <tr><td><b>L</b></td><td>підклас виконує контракт батька</td><td><code>NotSupportedException</code> у підкласі; Квадрат : Прямокутник</td></tr>
+   <tr><td><b>I</b></td><td>клієнт не залежить від методів, які не використовує</td><td>порожні методи або винятки; <code>RobotWorker.Eat()</code></td></tr>
+   <tr><td><b>D</b></td><td>високий і низький рівні залежать від абстракцій</td><td><code>new EmailSender()</code> усередині бізнес-класу</td></tr>
+  </table></div>
+  <p>Правила LSP: передумови не посилювати, постумови не послаблювати, інваріанти зберігати, нових винятків не додавати. DIP — це принцип («що»), DI — техніка («як»: конструктор, властивість, параметр методу), IoC-контейнер — інструмент. Composition root (<code>Main</code>) — єдине місце, де створюють конкретні класи. Service Locator — антипатерн: залежність прихована, помилка з'являється лише під час виконання. Дублери в тестах: dummy, stub, spy, mock, fake.</p></div>
+
+  <div class="card"><h3>GRASP і гігієна коду</h3><div class="scroll"><table>
+   <tr><th>Шаблон</th><th>Кому віддати роботу</th></tr>
+   <tr><td>Information Expert</td><td>тому, хто має дані («Tell, don't ask»)</td></tr>
+   <tr><td>Creator</td><td>B створює A, якщо містить, зберігає, тісно використовує A або має дані для нього</td></tr>
+   <tr><td>Controller</td><td>перший не-UI об'єкт, що приймає системну подію й лише делегує</td></tr>
+   <tr><td>Low Coupling</td><td>мало залежностей між класами; закон Деметри (без <code>a.B.C.D</code>)</td></tr>
+   <tr><td>High Cohesion</td><td>методи класу працюють зі спільними даними (матриця «метод × поле»)</td></tr>
+   <tr><td>Polymorphism</td><td>варіанти через поліморфізм, не через <code>switch</code></td></tr>
+   <tr><td>Pure Fabrication</td><td>вигаданий клас-служба (<code>OrderRepository</code>)</td></tr>
+   <tr><td>Indirection</td><td>посередник між двома класами (адаптер)</td></tr>
+   <tr><td>Protected Variations</td><td>стабільний інтерфейс навколо того, що змінюється</td></tr>
+  </table></div>
+  <p><b>DRY</b>: кожне <i>знання</i> в одному місці. <b>KISS</b>: не ускладнюй. <b>YAGNI</b>: не будуй наперед. Правило трьох: виносити спільне на третій раз. GoF — 23 шаблони (5 породжувальних, 7 структурних, 11 поведінкових); POSA і PoEAA — архітектура; GRASP — 9 принципів.</p></div>
+
+  <div class="card"><h3>Породжувальні шаблони</h3><div class="scroll"><table>
+   <tr><th>Шаблон</th><th>Коли</th><th>Головне</th></tr>
+   <tr><td>Singleton</td><td>рівно один екземпляр</td><td>приватний конструктор, <code>sealed</code>, потокобезпечно: <code>lock</code>, double-check + <code>volatile</code>, <code>static readonly</code>, <code>Lazy&lt;T&gt;</code></td></tr>
+   <tr><td>Factory Method</td><td>підклас вирішує, що створити</td><td>успадкування; один продукт</td></tr>
+   <tr><td>Abstract Factory</td><td>родина узгоджених об'єктів</td><td>композиція; нову родину додати легко, новий вид продукту важко</td></tr>
+   <tr><td>Builder</td><td>багато параметрів, покрокова побудова</td><td><code>return this</code>, перевірка в <code>Build()</code>; Director знає порядок кроків</td></tr>
+   <tr><td>Prototype</td><td>копія наявного об'єкта</td><td>поверхнева копія (<code>MemberwiseClone</code>) ділить списки, глибока — ні</td></tr>
+  </table></div>
+  <p>Альтернатива Singleton: один екземпляр створює <code>Main</code> і передає через конструктор. Вади Singleton: прихована залежність, глобальний стан, погано тестується, порушує SRP. Проста фабрика (<code>switch</code>) — не GoF і порушує OCP; фабрика з реєстром (<code>Dictionary&lt;string, Func&lt;T&gt;&gt;</code>) — не порушує.</p></div>
+
+  <div class="card"><h3>Структурні та поведінкові шаблони</h3><div class="scroll"><table>
+   <tr><th>Шаблон</th><th>Що робить</th></tr>
+   <tr><td>Adapter</td><td><b>змінює</b> інтерфейс одного чужого класу на потрібний клієнту</td></tr>
+   <tr><td>Facade</td><td>дає <b>новий простий</b> вхід у кілька класів; координує, не рахує</td></tr>
+   <tr><td>Decorator</td><td><b>той самий</b> інтерфейс + нова поведінка; шари, порядок важливий</td></tr>
+   <tr><td>Proxy</td><td>той самий інтерфейс; <b>контролює доступ</b>: віртуальний, захисний, віддалений, розумне посилання</td></tr>
+   <tr><td>Composite</td><td>дерево, де частину й ціле обробляють однаково; рекурсія в компонувальнику</td></tr>
+   <tr><td>Bridge</td><td>дві ієрархії «що» і «як»: n + m класів замість n · m</td></tr>
+   <tr><td>Flyweight</td><td>спільний внутрішній стан тисяч дрібних об'єктів (інтернування рядків)</td></tr>
+   <tr><td>Observer</td><td>один-до-багатьох; у C# це <code>event</code>, <code>+=</code>/<code>-=</code>; треба відписуватися</td></tr>
+   <tr><td>Strategy</td><td>алгоритм підставляють ззовні; в контексті немає <code>if</code>; <code>List.Sort</code>, LINQ <code>OrderBy</code></td></tr>
+   <tr><td>State</td><td>по класу на стан; стани самі переходять; базовий клас за замовчуванням відмовляє</td></tr>
+  </table></div>
+  <p>Strategy, State і Bridge схожі за будовою, а відрізняються наміром: хто обирає замінну частину і як часто вона змінюється. Proxy + Composite разом: хмарний диск (теки й файли — Composite, файл-замісник — віртуальний проксі, закрита тека — захисний проксі).</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="tests"><div class="wrap">
+ <h2 class="sec">Тести</h2>
+ <p class="sub">Одна правильна відповідь. Натисни варіант, і зразу побачиш пояснення.</p>
+ <div id="qs"></div>
+</div></section>
+
+<section class="band" id="bugs"><div class="wrap">
+ <h2 class="sec">Знайди помилку</h2>
+ <p class="sub">Поясни, що не так, яким принципом це називається, і як виправити. Тоді відкривай відповідь.</p>
+ <div id="bl"></div>
+</div></section>
+
+<section class="band" id="out"><div class="wrap">
+ <h2 class="sec">Що виведе програма?</h2>
+ <p class="sub">Улюблений формат викладача: запиши вивід на папері до того, як відкриєш відповідь.</p>
+ <div id="ol"></div>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+ <h2 class="sec">Напиши фрагмент коду</h2>
+ <p class="sub">Майже дослівно завдання з лабораторних 7 і 8. Напиши сама, потім звір зі зразком.</p>
+ <div id="cl"></div>
+</div></section>
+
+<section class="band" id="last"><div class="wrap">
+ <h2 class="sec">Перед КР: найімовірніші питання</h2>
+ <div class="two">
+  <div class="card"><h3>Контрольні питання лаб 7 і 8</h3><ul class="tight">
+   <li>Чим Adapter відрізняється від Facade?</li>
+   <li>Decorator чи наслідування: чому декоратор гнучкіший (2<sup>n</sup> підкласів)?</li>
+   <li>Навіщо Builder, якщо є конструктор?</li>
+   <li>Factory Method чи Abstract Factory?</li>
+   <li>У чому проблема Singleton у багатопотоковому середовищі?</li>
+   <li>Приклад, коли Proxy і Composite працюють разом.</li>
+   <li>Події C# проти класичного Observer.</li>
+   <li>Перевага Strategy над умовними операторами.</li>
+   <li>Як State прибирає громіздкі умови? Чим State відрізняється від Strategy?</li>
+  </ul></div>
+  <div class="card"><h3>Як відповідати на «знайди помилку»</h3><ul class="tight">
+   <li>Назви принцип або шаблон (SRP, OCP, LSP, ISP, DIP, Low Coupling, DRY…).</li>
+   <li>Скажи, що саме зламається: «новий тип вимагає правити цей клас», «виняток під час виконання», «тест надсилає справжні листи».</li>
+   <li>Дай виправлення кодом: інтерфейс + класи, впровадження через конструктор, <code>return this</code>, <code>?.Invoke</code>, <code>event</code>.</li>
+   <li>У тестах «що виведе» стеж за посиланнями: перепризначення змінної не змінює поле іншого об'єкта.</li>
+   <li>Гроші в C# — <code>decimal</code> із суфіксом <code>m</code>.</li>
+  </ul></div>
+ </div>
+ <footer style="margin-top:22px">Складено за лекціями 6–14 курсу «ООП та проєктування». Удачі в середу.</footer>
+</div></section>
+
+<script>
+{
+const Q=[
+["У класі Car є <code>private Engine engine = new Engine();</code>. Який це зв'язок?",["Залежність","Асоціація","Агрегація","Композиція"],3,"Частину створює саме ціле і ховає її в private-полі, тож це композиція (заповнений ромб біля Car).","UML"],
+["Біля якого класу малюють ромб агрегації чи композиції?",["Біля частини","Біля цілого","З обох боків","Лише для композиції"],1,"Ромб завжди біля цілого: порожній для агрегації, заповнений для композиції.","UML"],
+["Метод має параметр <code>Printer p</code>, а поля типу Printer у класі немає. Зв'язок:",["Залежність","Асоціація","Агрегація","Композиція"],0,"Об'єкт лише приходить у метод і «забувається», тому це залежність (пунктирна стрілка).","UML"],
+["Що означає символ <code>#</code> перед членом класу на діаграмі?",["public","private","protected","internal"],2,"+ public, - private, # protected, ~ package (internal).","UML"],
+["Множинність <code>0..1</code> означає:",["Рівно один","Нуль або один","Один або більше","Нуль або багато"],1,"0..1 — необов'язковий зв'язок; у C# це поле, що може бути null.","UML"],
+["Пунктирна стрілка з &lt;&lt;extend&gt;&gt; іде:",["Від базового прецеденту до розширення","Від розширення до базового","Від актора до прецеденту","Напрям неважливий"],1,"Розширення не має сенсу без базового, тож стрілка йде від нього до базового. include — навпаки.","Прецеденти"],
+["«Перед оформленням замовлення система завжди перевіряє вхід». Який зв'язок?",["include","extend","Узагальнення","Асоціація"],0,"«Завжди» означає include. «Якщо», «іноді» вказує на extend.","Прецеденти"],
+["Мітка переходу на діаграмі станів:",["[умова] подія / дія","подія [умова] / дія","дія / подія [умова]","подія / [умова] дія"],1,"Шаблон: подія [умова] / дія. Усі три частини необов'язкові.","Стани"],
+["На діаграмі послідовності є стрілка <code>MarkLent()</code> до <code>:Book</code>. Що з цього випливає?",["У класі Book має бути операція MarkLent()","Book викликає MarkLent у когось іншого","MarkLent статичний","Нічого"],0,"Повідомлення на діаграмі = метод у класі отримувача.","Послідовність"],
+["Фрагмент <code>opt</code> на діаграмі послідовності відповідає:",["if/else","if без else","циклу","паралельному виконанню"],1,"alt = if/else, opt = if, loop = цикл, par = паралельно.","Послідовність"],
+["Уточнене формулювання SRP (Мартін, «Clean Architecture»):",["Клас має один метод","Клас має бути маленьким","Модуль відповідальний перед одним актором","Клас не наслідується"],2,"Причина для змін — це група людей (актор), яка може попросити правку.","SOLID"],
+["<code>PremiumAccount.Withdraw</code> кидає виняток для сум понад 500, а базовий клас приймає будь-яку суму. Що порушено?",["OCP","LSP: посилено передумову","ISP","Нічого"],1,"Підклас вимагає від клієнта більше, ніж базовий клас. Передумови посилювати не можна.","SOLID"],
+["<code>RobotWorker : IWorker</code> кидає виняток у <code>Eat()</code>. Причина і наслідок:",["Причина в LSP, наслідок в ISP","Причина в ISP (товстий інтерфейс), наслідок у LSP","Лише SRP","Лише OCP"],1,"Товстий інтерфейс змушує реалізувати зайве (ISP), і клас не виконує обіцянку (LSP).","SOLID"],
+["Ланцюжок <code>switch</code> за типом клієнта, що росте з кожною знижкою, порушує:",["SRP","OCP","LSP","ISP"],1,"Нова поведінка вимагає правити перевірений код. Виправлення: інтерфейс і клас на кожен варіант.","SOLID"],
+["Чим DIP відрізняється від DI?",["Це одне й те саме","DIP — техніка, DI — принцип","DIP — принцип «залежати від абстракцій», DI — техніка передачі залежностей ззовні","DI — це IoC-контейнер"],2,"DIP — «що», DI — «як», контейнер — інструмент, що автоматизує DI.","SOLID"],
+["Чому Service Locator вважають антипатерном?",["Він повільний","Залежності приховані, помилку видно лише під час виконання","Він порушує LSP","Його не можна зробити статичним"],1,"З конструктора не видно, що клас щось потребує; new OrderService() компілюється, а падає вже під час роботи.","SOLID"],
+["Тестовий дублер, що запам'ятовує, як його викликали:",["dummy","stub","spy","fake"],2,"Spy зберігає виклики (як SpySender зі списком Messages). Fake — спрощена робоча реалізація.","Тести"],
+["«Відповідальність віддають класу, що має потрібні дані» — це:",["Creator","Controller","Information Expert","Pure Fabrication"],2,"OrderItem рахує LineTotal, бо знає ціну й кількість.","GRASP"],
+["<code>OrderRepository</code> (його немає в предметній області) — приклад:",["Indirection","Pure Fabrication","Polymorphism","Protected Variations"],1,"Клас вигадано заради зв'язності, щоб Order не вмів «зберігати себе».","GRASP"],
+["Ланцюжок <code>order.Customer.Address.City.Name</code> порушує:",["DRY","Закон Деметри (Low Coupling)","High Cohesion","YAGNI"],1,"Клас знає чужі внутрішні деталі. Розмовляй з друзями, а не з друзями друзів.","GRASP"],
+["Ставку ПДВ <code>1.20m</code> записано в трьох класах. Що порушено?",["KISS","YAGNI","DRY","LSP"],2,"Одне знання має жити в одному місці (Tax.VatRate).","Гігієна"],
+["Класи <code>PdfReceiptExporter</code>, які ніхто не викликає і які кидають NotImplementedException, порушують:",["DRY","YAGNI","LSP","Low Coupling"],1,"Код «про запас» — порушення YAGNI.","Гігієна"],
+["Головна проблема класичного Singleton з <code>if (instance == null)</code>:",["Займає багато пам'яті","Кілька потоків можуть створити кілька екземплярів","Конструктор не може бути приватним","Клас не можна зробити sealed"],1,"Гонка потоків: усі проходять перевірку, поки ніхто не встиг присвоїти instance.","Породжувальні"],
+["Навіщо <code>volatile</code> у double-checked locking?",["Щоб lock спрацював","Щоб інший потік не побачив недоконструйований об'єкт","Для ледачості","Щоб поле стало readonly"],1,"volatile захищає від переупорядкування операцій пам'яті.","Породжувальні"],
+["«Легко додати нову родину, важко додати новий вид продукту». Це про:",["Factory Method","Abstract Factory","Builder","Prototype"],1,"Новий вид продукту змінює інтерфейс фабрики і всі конкретні фабрики.","Породжувальні"],
+["<code>MemberwiseClone()</code> для об'єкта з полем <code>List&lt;string&gt;</code> дає:",["Глибоку копію","Поверхневу копію зі спільним списком","Помилку компіляції","null"],1,"Посилання копіюється як посилання, тож зміна копії змінює оригінал.","Породжувальні"],
+["Обгортка змінює інтерфейс одного чужого класу на той, якого чекає клієнт:",["Facade","Decorator","Adapter","Proxy"],2,"Adapter змінює інтерфейс, Facade спрощує кілька класів, Decorator додає поведінку.","Структурні"],
+["Чим Proxy відрізняється від Decorator?",["Нічим","Наміром: Proxy вирішує, чи і коли пустити до об'єкта; Decorator додає поведінку","Proxy завжди має кілька шарів","Decorator сам створює об'єкт"],1,"Проксі часто сам створює справжній об'єкт і може не викликати його зовсім.","Структурні"],
+["3 види звітів і 4 формати. Скільки класів із Bridge і без нього?",["7 і 12","12 і 7","7 і 7","12 і 12"],0,"Bridge: n + m = 7. Клас на кожну комбінацію: n · m = 12.","Структурні"],
+["Де в Composite краще розмістити <code>Add</code> у сучасному C#?",["Лише в компонувальнику (безпека)","У спільному інтерфейсі обов'язково","У листі","У клієнті"],0,"Add у спільному інтерфейсі дає безглуздий метод листу (порушення LSP).","Структурні"],
+["Що буде, якщо поза класом написати <code>phone.PriceChanged = null;</code>, де PriceChanged — event?",["Усі відпишуться","Помилка компіляції CS0070","NullReferenceException","Нічого"],1,"event дозволяє ззовні лише += і -=.","Поведінкові"],
+["Чому підписка на подію може спричинити витік пам'яті?",["Події повільні","Видавець тримає посилання на підписника, поки той не відписався","+= копіює об'єкт","Делегати не збираються GC"],1,"Відписуйтеся (-=), коли підписник більше не потрібен.","Поведінкові"],
+["Чим State відрізняється від Strategy?",["Нічим","Стратегію обирають ззовні, стратегії не знають одна про одну; стани переходять самі","State не використовує поліморфізм","Strategy має кінцевий стан"],1,"State: клієнт не обирає стан; стан знає, в який перейти.","Поведінкові"],
+["«Ігровий персонаж по-різному реагує на одну кнопку: стоїть, біжить, стрибає»:",["Strategy","Observer","State","Bridge"],2,"Поведінка залежить від поточного стану об'єкта.","Поведінкові"],
+["Де в .NET вбудована Strategy?",["List.Sort з Comparison&lt;T&gt;, LINQ OrderBy","event EventHandler","Lazy&lt;T&gt;","GZipStream"],0,"Алгоритм порівняння передають як делегат. GZipStream — Decorator, event — Observer.","Поведінкові"]
+];
+
+const B=[
+["Singleton для 8 потоків",String.raw`public sealed class Logger
+{
+    private static Logger instance;
+    private Logger() { }
+    public static Logger Instance
+    {
+        get
+        {
+            if (instance == null)
+                instance = new Logger();
+            return instance;
+        }
+    }
+}`,"Гонка потоків: кілька потоків одночасно проходять перевірку <code>instance == null</code> і створюють кілька екземплярів.",String.raw`private static readonly Lazy<Logger> lazy =
+    new Lazy<Logger>(() => new Logger());
+public static Logger Instance => lazy.Value;`],
+["Метеостанція (дві помилки)",String.raw`public class WeatherStation
+{
+    public EventHandler<WeatherEventArgs> TemperatureChanged;
+
+    public void SetTemperature(double t)
+    {
+        TemperatureChanged.Invoke(this, new WeatherEventArgs(t));
+    }
+}`,"1) Немає слова <code>event</code>: ззовні можна написати <code>= null</code> або викликати подію. 2) Без підписників <code>Invoke</code> дає NullReferenceException.",String.raw`public event EventHandler<WeatherEventArgs> TemperatureChanged;
+...
+TemperatureChanged?.Invoke(this, new WeatherEventArgs(t));`],
+["Доставка через switch",String.raw`public class Checkout
+{
+    public decimal Shipping(string type, decimal total)
+    {
+        switch (type)
+        {
+            case "pickup":  return 0m;
+            case "post":    return total >= 2000m ? 0m : 90m;
+            case "courier": return 150m;
+            default: throw new ArgumentException();
+        }
+    }
+}`,"Порушено OCP: новий спосіб доставки вимагає правити перевірений клас. Потрібен шаблон Strategy.",String.raw`public interface IShippingStrategy { decimal Cost(decimal total); }
+public class PostStrategy : IShippingStrategy
+{
+    public decimal Cost(decimal t) => t >= 2000m ? 0m : 90m;
+}
+public class Checkout
+{
+    private IShippingStrategy shipping;
+    public Checkout(IShippingStrategy s) { shipping = s; }
+    public void SetShipping(IShippingStrategy s) { shipping = s; }
+    public decimal Total(decimal t) => t + shipping.Cost(t);
+}`],
+["Сповіщення",String.raw`public class NotificationService
+{
+    private EmailSender sender = new EmailSender();
+    public void Notify(string to) => sender.Send(to, "Order confirmed");
+}`,"Порушено DIP: бізнес-клас сам створює деталь через <code>new</code>. Замінити на SMS можна лише правкою класу, а тест надсилатиме справжні листи.",String.raw`public interface INotificationSender { void Send(string to, string msg); }
+public class NotificationService
+{
+    private readonly INotificationSender sender;
+    public NotificationService(INotificationSender sender)
+    {
+        this.sender = sender ?? throw new ArgumentNullException(nameof(sender));
+    }
+    public void Notify(string to) => sender.Send(to, "Order confirmed");
+}
+// Main: new NotificationService(new SmsSender());`],
+["Будівельник піци (дві проблеми)",String.raw`public class PizzaBuilder
+{
+    private string size;
+    private List<string> toppings = new List<string>();
+
+    public void SetSize(string s) { size = s; }
+    public void AddCheese() { toppings.Add("cheese"); }
+    public Pizza Build() { return new Pizza(size, toppings); }
+}
+// new PizzaBuilder().SetSize("L").AddCheese().Build();  — не компілюється`,"1) Методи повертають <code>void</code>, тому ланцюжок не працює. 2) <code>Build()</code> нічого не перевіряє, тож можна створити піцу без розміру.",String.raw`public PizzaBuilder SetSize(string s) { size = s; return this; }
+public PizzaBuilder AddCheese() { toppings.Add("cheese"); return this; }
+public Pizza Build()
+{
+    if (size == null) throw new InvalidOperationException("Size is required");
+    return new Pizza(size, new List<string>(toppings));
+}`],
+["Стан «Відправлене»",String.raw`public class ShippedState : OrderState
+{
+    public override string Name => "Shipped";
+    public override void Cancel(Order order)
+    {
+        order.MoveTo(new CancelledState(), "cancelled");
+    }
+}`,"На діаграмі станів немає переходу Shipped → Cancelled: відправлене замовлення скасувати не можна. Перевизначення <code>Cancel</code> треба прибрати; тоді базовий клас безпечно відмовить.",String.raw`public class ShippedState : OrderState
+{
+    public override string Name => "Shipped";
+    public override void Deliver(Order order)
+    {
+        order.MoveTo(new DeliveredState(), "received by customer");
+    }
+}`],
+["Ліниве зображення",String.raw`public class LazyImageProxy : IProductImage
+{
+    private HighResImage real;
+    public LazyImageProxy(string name) { real = new HighResImage(name); }
+    public void Display() { real.Display(); }
+}`,"Це вже не віртуальний проксі: важке фото завантажується в конструкторі, тобто одразу для всіх товарів.",String.raw`private readonly string name;
+private HighResImage real;
+public LazyImageProxy(string name) { this.name = name; }
+public void Display()
+{
+    if (real == null) real = new HighResImage(name);
+    real.Display();
+}`],
+["Декоратор журналу",String.raw`public class LoggingDecorator : IExchangeRateProvider
+{
+    private readonly IExchangeRateProvider inner;
+    public LoggingDecorator(IExchangeRateProvider inner) { this.inner = inner; }
+    public decimal GetUsdRate()
+    {
+        Console.WriteLine("[Log] called");
+        return 41.25m;
+    }
+}`,"Декоратор не викликає <code>inner</code> і підміняє результат. Він змінює сенс операції, а це порушення LSP. Декоратор лише додає поведінку довкола виклику.",String.raw`public decimal GetUsdRate()
+{
+    Console.WriteLine("[Log] called");
+    decimal rate = inner.GetUsdRate();
+    Console.WriteLine($"[Log] returned {rate}");
+    return rate;
+}`],
+["Діаграма станів замовлення",String.raw`Open --> Paid : pay
+Paid --> Shipped : ship [stock > 0]
+Paid --> Shipped : ship [stock > 3]
+Shipped --> Delivered : deliver`,"Немає початкового стану. Delivered не позначено кінцевим. Умови <code>[stock &gt; 0]</code> і <code>[stock &gt; 3]</code> перекриваються (недетермінованість). Для stock = 0 немає жодного переходу.",String.raw`[*] --> Open
+Open --> Paid : pay
+Paid --> Shipped : ship [stock > 0]
+Shipped --> Delivered : deliver
+Delivered --> [*]`],
+["Площа фігур",String.raw`public class AreaCalculator
+{
+    public int Total(List<object> shapes)
+    {
+        int sum = 0;
+        foreach (var s in shapes)
+        {
+            if (s is Rect r) sum += r.W * r.H;
+            else if (s is Square q) sum += q.Side * q.Side;
+        }
+        return sum;
+    }
+}`,"Перевірки <code>is</code> за типом порушують OCP: нова фігура вимагає нової гілки. До того ж <code>List&lt;object&gt;</code> приймає будь-що.",String.raw`public interface IShape { int Area(); }
+public class AreaCalculator
+{
+    public int Total(List<IShape> shapes)
+    {
+        int sum = 0;
+        foreach (IShape s in shapes) sum += s.Area();
+        return sum;
+    }
+}`],
+["Прямокутник і квадрат",String.raw`public class Rectangle
+{
+    public virtual int Width { get; set; }
+    public virtual int Height { get; set; }
+    public int Area() => Width * Height;
+}
+public class Square : Rectangle
+{
+    public override int Width  { set { base.Width = value; base.Height = value; } get => base.Width; }
+    public override int Height { set { base.Width = value; base.Height = value; } get => base.Height; }
+}`,"Порушено LSP: Rectangle обіцяє незалежні ширину й висоту, а Square змінює обидві. Клієнт ставить 5×4 і чекає 20, а отримує 16.",String.raw`public abstract class Shape { public abstract int Area(); }
+public class Rectangle : Shape
+{
+    public int Width { get; } public int Height { get; }
+    public Rectangle(int w, int h) { Width = w; Height = h; }
+    public override int Area() => Width * Height;
+}
+public class Square : Shape
+{
+    public int Side { get; }
+    public Square(int s) { Side = s; }
+    public override int Area() => Side * Side;
+}`],
+["Товстий інтерфейс принтера",String.raw`public interface IMultiFunctionDevice
+{
+    void Print(string d); void Scan(string d); void Fax(string d);
+}
+public class SimplePrinter : IMultiFunctionDevice
+{
+    public void Print(string d) => Console.WriteLine("printing " + d);
+    public void Scan(string d) => throw new NotImplementedException();
+    public void Fax(string d)  => throw new NotImplementedException();
+}`,"Порушено ISP (клієнт залежить від методів, які не потрібні) і як наслідок LSP (винятки).",String.raw`public interface IPrinter { void Print(string d); }
+public interface IScanner { void Scan(string d); }
+public interface IFax     { void Fax(string d); }
+public class SimplePrinter : IPrinter { ... }
+public class AllInOneDevice : IPrinter, IScanner, IFax { ... }
+// ScanArchive(List<IScanner> scanners)`]
+];
+
+const O=[
+["Observer: знижки й аналітика",String.raw`// WishlistNotifier друкує лише коли ціна впала:
+//   "[Wishlist] {name} is cheaper: {new:0} UAH"
+// Analytics друкує завжди: "[Analytics] price change {old:0} -> {new:0}"
+Product phone = new Product("Phone", 12000m);
+var wl = new WishlistNotifier();
+var an = new Analytics();
+phone.PriceChanged += wl.OnPriceChanged;
+phone.PriceChanged += an.OnPriceChanged;
+phone.SetPrice(11000m);
+phone.SetPrice(11500m);
+phone.PriceChanged -= wl.OnPriceChanged;
+phone.SetPrice(9000m);`,String.raw`  [Wishlist] Phone is cheaper: 11000 UAH
+  [Analytics] price change 12000 -> 11000
+  [Analytics] price change 11000 -> 11500
+  [Analytics] price change 11500 -> 9000`,"Подорожчання не цікавить список бажань. Після відписки (-=) він мовчить навіть на знижку до 9000."],
+["State: замовлення з лекції 14",String.raw`Order o = new Order(5, 700m);
+o.Deliver();
+o.Pay();
+o.Pay();
+o.Cancel();
+o.Ship();
+Console.WriteLine(o.Status);`,String.raw`  Order #5: cannot deliver in state New
+  Order #5: New -> Paid (payment received)
+  Order #5: cannot pay in state Paid
+  Order #5: Paid -> Cancelled (refund issued)
+  Order #5: cannot ship in state Cancelled
+Cancelled`,"Недопустимі події відхиляє базовий клас OrderState."],
+["Composite: вкладені набори",String.raw`Bundle inner = new Bundle("Set", 10)
+    .Add(new Product("A", 1000m))
+    .Add(new Product("B", 1000m));
+Bundle outer = new Bundle("Big", 50)
+    .Add(inner)
+    .Add(new Product("C", 200m));
+Console.WriteLine($"{outer.Price():0}");`,"1000","Внутрішній: 2000 · 0,9 = 1800. Зовнішній: (1800 + 200) · 0,5 = 1000."],
+["Decorator: порядок шарів",String.raw`// API падає на першому запиті, Retry повторює, Caching запам'ятовує,
+// Logging друкує "[Log] called" на кожен виклик, що до нього дійшов.
+IExchangeRateProvider p =
+    new CachingDecorator(
+        new LoggingDecorator(
+            new RetryDecorator(new BankApiRateProvider(), 3)));
+p.GetUsdRate();
+p.GetUsdRate();
+// Скільки разів з'явиться "[Log] called"?`,"1 раз","Кеш стоїть зовні: другий виклик повертається з кешу й до журналу не доходить. Порядок обгорток — бізнес-рішення."],
+["Асоціація і посилання",String.raw`Teacher t = new Teacher("Ivanenko");
+Student s1 = new Student("Olena", t);
+s1.Introduce();            // "{Name}, curator: {curator.Name}"
+t = new Teacher("Petrenko");
+s1.Introduce();`,String.raw`Olena, curator: Ivanenko
+Olena, curator: Ivanenko`,"Рядок t = new ... перепризначає лише локальну змінну. Поле curator у s1 і далі посилається на старий об'єкт."],
+["Proxy: ліниві фото",String.raw`var page = new List<IProductImage>();
+for (int i = 1; i <= 4; i++) page.Add(new LazyImageProxy($"p{i}.jpg"));
+Console.WriteLine(HighResImage.Downloads);
+page[1].Display();
+page[1].Display();
+page[3].Display();
+Console.WriteLine(HighResImage.Downloads);`,String.raw`0
+  [CDN] downloading p2.jpg (4 MB)
+  [Screen] p2.jpg
+  [Screen] p2.jpg
+  [CDN] downloading p4.jpg (4 MB)
+  [Screen] p4.jpg
+2`,"Проксі знають лише назви; завантаження відбувається при першому Display() і не повторюється."],
+["Adapter: FastPay з лімітом 10 000 грн",String.raw`var checkout = new CheckoutService(new FastPayAdapter());
+checkout.Checkout("A-1", 500m);
+checkout.Checkout("A-2", 12000m);
+// FastPaySdk: код 0 = успіх (id "FP-" + ref), 51 = понад ліміт
+// формат: "{id}: {amount:0} UAH -> {PAID|FAILED} ({details})"`,String.raw`A-1: 500 UAH -> PAID (FP-A-1)
+A-2: 12000 UAH -> FAILED (declined, code 51)`,"Код 51 залишається всередині адаптера і перетворюється на зрозумілий PaymentResult."]
+];
+
+const C=[
+["Singleton: потокобезпечний Logger","Логер з єдиним екземпляром. Поясни в коментарі проблему класичного варіанту.",String.raw`public sealed class Logger
+{
+    // Класичний if (instance == null) не потокобезпечний:
+    // кілька потоків одночасно проходять перевірку і створюють
+    // кілька екземплярів. Lazy<T> гарантує рівно одне створення.
+    private static readonly Lazy<Logger> lazy =
+        new Lazy<Logger>(() => new Logger());
+
+    public static Logger Instance => lazy.Value;
+
+    private Logger() { }
+
+    public void Log(string message)
+    {
+        Console.WriteLine("[LOG] " + message);
+    }
+}
+// Logger.Instance.Log("start");`],
+["Builder: піца","SetSize(), AddCheese(), AddMushrooms(), ланцюжкові виклики, Build() відмовляє без розміру.",String.raw`public class Pizza
+{
+    public string Size { get; }
+    public IReadOnlyList<string> Toppings { get; }
+    internal Pizza(string size, List<string> toppings)
+    {
+        Size = size;
+        Toppings = toppings;
+    }
+    public override string ToString() =>
+        $"{Size}: {string.Join(", ", Toppings)}";
+}
+
+public class PizzaBuilder
+{
+    private string size;
+    private readonly List<string> toppings = new List<string>();
+
+    public PizzaBuilder SetSize(string s) { size = s; return this; }
+    public PizzaBuilder AddCheese() { toppings.Add("cheese"); return this; }
+    public PizzaBuilder AddMushrooms() { toppings.Add("mushrooms"); return this; }
+
+    public Pizza Build()
+    {
+        if (size == null)
+            throw new InvalidOperationException("Size is required");
+        return new Pizza(size, new List<string>(toppings));
+    }
+}
+
+// Main:
+// Console.WriteLine(new PizzaBuilder().SetSize("L").AddCheese().Build());
+// try { new PizzaBuilder().AddCheese().Build(); }
+// catch (InvalidOperationException ex) { Console.WriteLine("ERROR: " + ex.Message); }`],
+["Factory: TransportFactory без switch","Фабрика створює Car або Bicycle за ключем. Поясни вибір шаблону.",String.raw`public interface ITransport { string Move(); }
+public class Car : ITransport { public string Move() => "Car drives"; }
+public class Bicycle : ITransport { public string Move() => "Bicycle rides"; }
+
+// Фабрика з реєстром: новий транспорт лише реєструється,
+// код фабрики не змінюється (OCP), switch у клієнті немає.
+public class TransportFactory
+{
+    private readonly Dictionary<string, Func<ITransport>> creators =
+        new Dictionary<string, Func<ITransport>>();
+
+    public void Register(string key, Func<ITransport> creator)
+    {
+        creators[key] = creator;
+    }
+
+    public ITransport Create(string key)
+    {
+        Func<ITransport> creator;
+        if (!creators.TryGetValue(key, out creator))
+            throw new ArgumentException("Unknown transport: " + key);
+        return creator();
+    }
+}
+
+// Main:
+// var f = new TransportFactory();
+// f.Register("car", () => new Car());
+// f.Register("bike", () => new Bicycle());
+// Console.WriteLine(f.Create("bike").Move());`],
+["Adapter: LegacyPrinter","LegacyPrinter.PrintOld(string) вимагає великі літери; клієнт знає лише INewPrinter.",String.raw`public interface INewPrinter
+{
+    void Print(string text);
+}
+
+public class LegacyPrinter            // чужий код, не змінюємо
+{
+    public void PrintOld(string text)
+    {
+        Console.WriteLine("OLD PRINTER: " + text);
+    }
+}
+
+public class PrinterAdapter : INewPrinter
+{
+    private readonly LegacyPrinter legacy = new LegacyPrinter();
+
+    public void Print(string text)
+    {
+        legacy.PrintOld(text.ToUpper());   // перекладаємо формат
+    }
+}
+
+// Main:
+// INewPrinter printer = new PrinterAdapter();
+// printer.Print("hello");   // OLD PRINTER: HELLO`],
+["Facade: ComputerFacade","Start() викликає кроки підсистем у правильному порядку; додатково Shutdown().",String.raw`public class CPU
+{
+    public void Freeze()  { Console.WriteLine("CPU: freeze"); }
+    public void Execute() { Console.WriteLine("CPU: execute"); }
+    public void Halt()    { Console.WriteLine("CPU: halt"); }
+}
+public class Memory
+{
+    public void Load(long position, string data)
+    {
+        Console.WriteLine($"Memory: load '{data}' at {position}");
+    }
+}
+public class HardDrive
+{
+    public string Read(long sector, int size)
+    {
+        Console.WriteLine($"HDD: read {size} bytes from {sector}");
+        return "boot";
+    }
+}
+
+public class ComputerFacade
+{
+    private readonly CPU cpu = new CPU();
+    private readonly Memory memory = new Memory();
+    private readonly HardDrive drive = new HardDrive();
+
+    public void Start()
+    {
+        cpu.Freeze();
+        memory.Load(0, drive.Read(0, 512));
+        cpu.Execute();
+    }
+
+    // У тому самому фасаді, бо вимикання — теж сценарій
+    // для тих самих підсистем, і клієнт не має знати порядок кроків.
+    public void Shutdown()
+    {
+        cpu.Halt();
+        Console.WriteLine("Power off");
+    }
+}
+// Main: new ComputerFacade().Start();`],
+["Decorator: напої","IBeverage з Cost() і Description(), Coffee, MilkDecorator, SugarDecorator, три комбінації.",String.raw`public interface IBeverage
+{
+    decimal Cost();
+    string Description();
+}
+
+public class Coffee : IBeverage
+{
+    public decimal Cost() => 40m;
+    public string Description() => "Coffee";
+}
+
+public abstract class BeverageDecorator : IBeverage
+{
+    protected readonly IBeverage inner;
+    protected BeverageDecorator(IBeverage inner) { this.inner = inner; }
+    public abstract decimal Cost();
+    public abstract string Description();
+}
+
+public class MilkDecorator : BeverageDecorator
+{
+    public MilkDecorator(IBeverage inner) : base(inner) { }
+    public override decimal Cost() => inner.Cost() + 10m;
+    public override string Description() => inner.Description() + ", milk";
+}
+
+public class SugarDecorator : BeverageDecorator
+{
+    public SugarDecorator(IBeverage inner) : base(inner) { }
+    public override decimal Cost() => inner.Cost() + 5m;
+    public override string Description() => inner.Description() + ", sugar";
+}
+
+// Через наслідування для 3 добавок знадобилося б 2^3 = 8 підкласів.
+// Main:
+// IBeverage a = new MilkDecorator(new Coffee());                     // 50
+// IBeverage b = new SugarDecorator(new MilkDecorator(new Coffee())); // 55
+// IBeverage c = new SugarDecorator(new SugarDecorator(new Coffee())); // 50
+// Console.WriteLine($"{b.Description()}: {b.Cost():0}");`],
+["Observer: WeatherStation","Подія на EventHandler&lt;TEventArgs&gt;, два підписники, підписка і відписка, коментар про класичний варіант.",String.raw`public class WeatherChangedEventArgs : EventArgs
+{
+    public double Temperature { get; }
+    public WeatherChangedEventArgs(double t) { Temperature = t; }
+}
+
+public class WeatherStation
+{
+    public event EventHandler<WeatherChangedEventArgs> WeatherChanged;
+
+    public void SetTemperature(double t)
+    {
+        WeatherChanged?.Invoke(this, new WeatherChangedEventArgs(t));
+    }
+}
+
+public class CurrentDisplay
+{
+    public void OnChanged(object sender, WeatherChangedEventArgs e)
+    {
+        Console.WriteLine($"Now: {e.Temperature} C");
+    }
+}
+
+public class StatsDisplay
+{
+    private double max = double.MinValue;
+    public void OnChanged(object sender, WeatherChangedEventArgs e)
+    {
+        if (e.Temperature > max) max = e.Temperature;
+        Console.WriteLine($"Max: {max} C");
+    }
+}
+
+// Класичний GoF: інтерфейс IObserver, List<IObserver> у видавця,
+// Attach/Detach. Події C# — той самий шаблон, вбудований у мову:
+// список тримає делегат, += / -=, а event забороняє зовнішній виклик.
+
+// Main:
+// var station = new WeatherStation();
+// var now = new CurrentDisplay(); var stats = new StatsDisplay();
+// station.WeatherChanged += now.OnChanged;
+// station.WeatherChanged += stats.OnChanged;
+// station.SetTemperature(18);
+// station.WeatherChanged -= stats.OnChanged;
+// station.SetTemperature(21);   // реагує лише CurrentDisplay`],
+["Strategy: калькулятор доставки","Стратегія через конструктор і SetStrategy(), без if/switch, заміна під час роботи.",String.raw`public interface IShippingStrategy
+{
+    string Name { get; }
+    decimal Cost(decimal total);
+}
+public class PickupStrategy : IShippingStrategy
+{
+    public string Name => "Pickup";
+    public decimal Cost(decimal total) => 0m;
+}
+public class PostStrategy : IShippingStrategy
+{
+    public string Name => "Post";
+    public decimal Cost(decimal total) => total >= 2000m ? 0m : 90m;
+}
+public class CourierStrategy : IShippingStrategy
+{
+    public string Name => "Courier";
+    public decimal Cost(decimal total) => 150m;
+}
+
+public class ShippingCalculator
+{
+    private IShippingStrategy strategy;
+    public ShippingCalculator(IShippingStrategy strategy) { this.strategy = strategy; }
+    public void SetStrategy(IShippingStrategy s) { strategy = s; }
+
+    public void Print(decimal total)
+    {
+        decimal cost = strategy.Cost(total);
+        Console.WriteLine($"{strategy.Name}: {total:0} + {cost:0} = {total + cost:0}");
+    }
+}
+
+// Main:
+// var calc = new ShippingCalculator(new PickupStrategy());
+// calc.Print(1500m);                     // Pickup: 1500 + 0 = 1500
+// calc.SetStrategy(new PostStrategy());
+// calc.Print(1500m);                     // Post: 1500 + 90 = 1590
+// calc.SetStrategy(new CourierStrategy());
+// calc.Print(1500m);                     // Courier: 1500 + 150 = 1650`],
+["State: замовлення","New, Paid, Shipped, Delivered, Cancelled — по класу на стан; коментарі про зв'язок із діаграмою.",String.raw`public abstract class OrderState
+{
+    public abstract string Name { get; }
+    // За замовчуванням подія недопустима
+    public virtual void Pay(Order o)     { Reject(o, "pay"); }
+    public virtual void Ship(Order o)    { Reject(o, "ship"); }
+    public virtual void Deliver(Order o) { Reject(o, "deliver"); }
+    public virtual void Cancel(Order o)  { Reject(o, "cancel"); }
+    protected void Reject(Order o, string a) =>
+        Console.WriteLine($"Order #{o.Id}: cannot {a} in state {Name}");
+}
+
+// Стан New. Переходи: pay -> Paid, cancel -> Cancelled
+public class NewState : OrderState
+{
+    public override string Name => "New";
+    public override void Pay(Order o)    { o.MoveTo(new PaidState()); }
+    public override void Cancel(Order o) { o.MoveTo(new CancelledState()); }
+}
+// Стан Paid. Переходи: ship -> Shipped, cancel -> Cancelled
+public class PaidState : OrderState
+{
+    public override string Name => "Paid";
+    public override void Ship(Order o)   { o.MoveTo(new ShippedState()); }
+    public override void Cancel(Order o) { o.MoveTo(new CancelledState()); }
+}
+// Стан Shipped. Перехід: deliver -> Delivered
+public class ShippedState : OrderState
+{
+    public override string Name => "Shipped";
+    public override void Deliver(Order o) { o.MoveTo(new DeliveredState()); }
+}
+// Кінцеві стани: переходів немає
+public class DeliveredState : OrderState { public override string Name => "Delivered"; }
+public class CancelledState : OrderState { public override string Name => "Cancelled"; }
+
+public class Order
+{
+    private OrderState state = new NewState();
+    public int Id { get; }
+    public string Status => state.Name;
+    public Order(int id) { Id = id; }
+
+    public void Pay()     { state.Pay(this); }
+    public void Ship()    { state.Ship(this); }
+    public void Deliver() { state.Deliver(this); }
+    public void Cancel()  { state.Cancel(this); }
+
+    internal void MoveTo(OrderState next)
+    {
+        Console.WriteLine($"Order #{Id}: {state.Name} -> {next.Name}");
+        state = next;
+    }
+}`],
+["Composite: файлова система (бонус)","IFileSystemItem з GetSize() і Print(indent), File і Directory, дерево з трьох рівнів.",String.raw`public interface IFileSystemItem
+{
+    string Name { get; }
+    long GetSize();
+    void Print(string indent);
+}
+
+public class File : IFileSystemItem
+{
+    private readonly long size;
+    public string Name { get; }
+    public File(string name, long size) { Name = name; this.size = size; }
+    public long GetSize() => size;
+    public void Print(string indent) =>
+        Console.WriteLine($"{indent}{Name} {size} KB");
+}
+
+public class Directory : IFileSystemItem
+{
+    private readonly List<IFileSystemItem> children = new List<IFileSystemItem>();
+    public string Name { get; }
+    public Directory(string name) { Name = name; }
+
+    public Directory Add(IFileSystemItem item)   // Add лише в компонувальнику
+    {
+        children.Add(item);
+        return this;
+    }
+
+    public long GetSize()
+    {
+        long sum = 0;
+        foreach (IFileSystemItem c in children) sum += c.GetSize();
+        return sum;
+    }
+
+    public void Print(string indent)
+    {
+        Console.WriteLine($"{indent}[{Name}] {GetSize()} KB");
+        foreach (IFileSystemItem c in children) c.Print(indent + "  ");
+    }
+}
+
+// Main:
+// var root = new Directory("root")
+//     .Add(new File("a.txt", 10))
+//     .Add(new Directory("docs")
+//         .Add(new File("cv.pdf", 200))
+//         .Add(new Directory("img").Add(new File("me.png", 500))));
+// root.Print("");                     // [root] 710 KB ...`]
+];
+
+const KEY="kr-oop-v1";
+let st={a:{},d:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.a&&s.d)st=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const L="АБВГ";
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+
+const qs=document.getElementById("qs");
+Q.forEach((q,i)=>{
+ const box=el("div","q");
+ box.appendChild(el("p","qt",'<span class="n">'+(i+1)+'.</span>'+q[0]+'<span class="tag">'+q[4]+'</span>'));
+ const opts=el("div","opts");
+ const ex=el("p","expl");ex.hidden=true;
+ const btns=q[1].map((o,j)=>{const b=el("button","opt",L[j]+") "+o);b.type="button";b.onclick=()=>{st.a[i]=j;save();paint();upd()};opts.appendChild(b);return b});
+ const paint=()=>{const v=st.a[i];if(v==null){btns.forEach(b=>{b.disabled=false;b.className="opt"});ex.hidden=true;return}
+  btns.forEach((b,j)=>{b.disabled=true;b.className="opt"+(j===q[2]?" right":"")+(j===v&&v!==q[2]?" wrong":"")});
+  ex.hidden=false;ex.className="expl"+(v===q[2]?"":" bad");ex.innerHTML=(v===q[2]?"<b>Правильно.</b> ":"<b>Правильна відповідь: "+L[q[2]]+".</b> ")+q[3]};
+ box.paint=paint;paint();
+ box.appendChild(opts);box.appendChild(ex);qs.appendChild(box);
+});
+
+function doneBox(id){const l=el("label","done");const c=document.createElement("input");c.type="checkbox";c.id="d-"+id;c.checked=!!st.d[id];c.onchange=()=>{st.d[id]=c.checked;save();upd()};l.appendChild(c);l.appendChild(document.createTextNode("Розібрала"));return l}
+function pre(txt){const p=document.createElement("pre");p.textContent=txt;return p}
+
+const bl=document.getElementById("bl");
+B.forEach((b,i)=>{
+ const t=el("div","task");const h=el("h3","",(i+1)+". "+b[0]);h.appendChild(doneBox("b"+i));t.appendChild(h);
+ t.appendChild(pre(b[1]));
+ const d=el("details");d.appendChild(el("summary","","Показати відповідь"));
+ const a=el("div","ans");a.appendChild(el("p","",b[2]));a.appendChild(el("p","","<b>Виправлення:</b>"));a.appendChild(pre(b[3]));
+ d.appendChild(a);t.appendChild(d);bl.appendChild(t);
+});
+
+const ol=document.getElementById("ol");
+O.forEach((o,i)=>{
+ const t=el("div","task");const h=el("h3","",(i+1)+". "+o[0]);h.appendChild(doneBox("o"+i));t.appendChild(h);
+ t.appendChild(pre(o[1]));
+ const d=el("details");d.appendChild(el("summary","","Показати вивід"));
+ const a=el("div","ans");a.appendChild(pre(o[2]));a.appendChild(el("p","",o[3]));
+ d.appendChild(a);t.appendChild(d);ol.appendChild(t);
+});
+
+const cl=document.getElementById("cl");
+C.forEach((c,i)=>{
+ const t=el("div","task");const h=el("h3","",(i+1)+". "+c[0]);h.appendChild(doneBox("c"+i));t.appendChild(h);
+ t.appendChild(el("p","",c[1]));
+ const d=el("details");d.appendChild(el("summary","","Показати зразок розв'язку"));
+ const a=el("div","ans");a.appendChild(pre(c[2]));
+ d.appendChild(a);t.appendChild(d);cl.appendChild(t);
+});
+
+function setBar(n,done,total){document.getElementById("b"+n).style.width=(total?100*done/total:0)+"%";document.getElementById("t"+n).textContent=done+"/"+total}
+function upd(){
+ const ans=Object.keys(st.a).length;
+ const ok=Object.keys(st.a).filter(k=>st.a[k]===Q[k][2]).length;
+ document.getElementById("sc").textContent=ok+"/"+Q.length;
+ setBar(0,ans,Q.length);
+ const cnt=p=>Object.keys(st.d).filter(k=>k[0]===p&&st.d[k]).length;
+ setBar(1,cnt("b"),B.length);setBar(2,cnt("o"),O.length);setBar(3,cnt("c"),C.length);
+}
+document.getElementById("reset").onclick=()=>{st={a:{},d:{}};save();qs.querySelectorAll(".q").forEach(q=>q.paint());document.querySelectorAll(".done input").forEach(c=>c.checked=false);upd()};
+upd();
+}
+</script>
+
+</body></html>
